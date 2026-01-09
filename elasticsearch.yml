@@ -1,71 +1,78 @@
 # ======================== Elasticsearch Configuration =========================
 #
-# NOTE: Elasticsearch comes with reasonable defaults for most settings.
-#       Before you set out to tweak and tune the configuration, make sure you
-#       understand what are you trying to accomplish and the consequences.
+# Elasticsearch 8.15.3 - Lightweight Testing Configuration
 #
-# The primary way of configuring a node is via this file. This template lists
-# the most important settings you may want to configure for a production cluster.
+# NOTE: This configuration is optimized for development and integration testing
+#       It is NOT suitable for production use
 #
 # Please consult the documentation for further information on configuration options:
-# https://www.elastic.co/guide/en/elasticsearch/reference/index.html
+# https://www.elastic.co/guide/en/elasticsearch/reference/8.15/index.html
 #
+# ----------------------------------- Cluster -----------------------------------
+#
+# Use a descriptive cluster name for testing
+cluster.name: elasticsearch-light-testing
+
+# ----------------------------------- Node ------------------------------------
+#
+# Use a descriptive node name for testing
+node.name: elasticsearch-light-node
+
+# Add node roles for single-node setup
+node.roles: [master, data, ingest]
+
 # ----------------------------------- Memory -----------------------------------
 #
-# Lock the memory on startup:
-#
+# Lock the memory on startup (recommended for testing)
 bootstrap.memory_lock: true
-#
-# Make sure that the heap size is set to about half the memory available
-# on the system and that the owner of the process is allowed to use this
-# limit.
-#
-# Elasticsearch performs poorly when the system is swapping the memory.
-#
+
 # ---------------------------------- Network -----------------------------------
 #
-# Set the bind address to a specific IP (IPv4 or IPv6):
-#
+# Bind to all interfaces for container access
 network.host: 0.0.0.0
-#
-# Set a custom port for HTTP:
-#
+
+# HTTP API port
 http.port: 9200
-#
-# For more information, consult the network module documentation.
-#
+
+# Transport port
+transport.port: 9300
+
 # --------------------------------- Discovery ----------------------------------
 #
-# Pass an initial list of hosts to perform discovery when new node is started:
-# The default list of hosts is ["127.0.0.1", "[::1]"]
-#
-#discovery.zen.ping.unicast.hosts: ["host1", "host2"]
-#
-# Prevent the "split brain" by configuring the majority of nodes (total number of master-eligible nodes / 2 + 1):
-#
-discovery.zen.minimum_master_nodes: 1
+# Single-node discovery configuration
 discovery.type: single-node
+
+# ----------------------------------- Security ----------------------------------
 #
-# For more information, consult the zen discovery module documentation.
+# Security configuration for lightweight testing
+xpack.security.enabled: false
+xpack.security.enrollment.enabled: false
+xpack.security.http.ssl.enabled: false
+xpack.security.transport.ssl.enabled: false
+
+# ----------------------------------- Paths ------------------------------------
 #
-# ---------------------------------- Gateway -----------------------------------
-#
-# Block initial recovery after a full cluster restart until N nodes are started:
-#
-#gateway.recover_after_nodes: 3
-#
-# For more information, consult the gateway module documentation.
-#
+# Store data in volatile directories (recommended for tmpfs)
+path.data: /usr/share/elasticsearch/volatile/data
+path.logs: /usr/share/elasticsearch/volatile/logs
+
 # ---------------------------------- Various -----------------------------------
 #
-# Require explicit names when deleting indices:
-#
+# Require explicit names when deleting indices (prevents accidental deletion)
 action.destructive_requires_name: true
 
-# Store data in a volatile drive (recommend tmpfs)
+# Disable machine learning for lightweight testing
+xpack.ml.enabled: false
 
-path:
-    data: /opt/elasticsearch/volatile/data
-    logs: /opt/elasticsearch/volatile/logs
+# ----------------------------------- Logging ----------------------------------
+#
+# Deprecation logging level (keep warnings for development)
+logger.deprecation.level: warn
+
+# ----------------------------------- Performance -------------------------------
+#
+# Thread pool settings for lightweight testing
+thread_pool.write.queue_size: 1000
+thread_pool.search.queue_size: 1000
 
 
