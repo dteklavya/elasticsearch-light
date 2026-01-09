@@ -1,26 +1,34 @@
-## JVM configuration
+## JVM configuration for Elasticsearch 8.15.3 - Lightweight Testing
 
 ################################################################
 ## IMPORTANT: JVM heap size
 ################################################################
 ##
-## You should always set the min and max JVM heap
-## size to the same value. For example, to set
-## the heap to 4 GB, set:
-##
-## -Xms4g
-## -Xmx4g
+## Lightweight testing configuration with 512MB heap
+## Suitable for development and integration testing only
 ##
 ## See https://www.elastic.co/guide/en/elasticsearch/reference/current/heap-size.html
 ## for more information
 ##
 ################################################################
 
-# Xms represents the initial size of total heap space
-# Xmx represents the maximum size of total heap space
+# Lightweight heap configuration for testing
+-Xms512m
+-Xmx512m
 
--Xms500M
--Xmx500M
+################################################################
+## Garbage Collection configuration
+################################################################
+##
+## Use G1GC which is the default for ES 8.x and modern JVMs
+## Optimized for small heap sizes
+##
+################################################################
+
+-XX:+UseG1GC
+-XX:G1HeapRegionSize=16m
+-XX:G1ReservePercent=25
+-XX:InitiatingHeapOccupancyPercent=30
 
 ################################################################
 ## Expert settings
@@ -32,11 +40,6 @@
 ##
 ################################################################
 
-## GC configuration: disabled to sto allow self-tuning for small heap
-#-XX:+UseConcMarkSweepGC
-#-XX:CMSInitiatingOccupancyFraction=75
-#-XX:+UseCMSInitiatingOccupancyOnly
-
 ## optimizations
 
 # disable calls to System#gc
@@ -47,10 +50,7 @@
 
 ## basic
 
-# force the server VM (remove on 32-bit client JVMs)
-#-server
-
-# explicitly set the stack size (reduce to 320k on 32-bit client JVMs)
+# explicitly set the stack size
 -Xss1m
 
 # set to headless, just in case
@@ -62,13 +62,12 @@
 # use our provided JNA always versus the system one
 -Djna.nosys=true
 
-# use old-style file permissions on JDK9
--Djdk.io.permissionsUseCanonicalPath=true
-
-# flags to configure Netty
+# flags to configure Netty for container environment
 -Dio.netty.noUnsafe=true
 -Dio.netty.noKeySetOptimization=true
 -Dio.netty.recycler.maxCapacityPerThread=0
+
+## logging configuration
 
 # log4j 2
 -Dlog4j.shutdownHookEnabled=false
@@ -85,30 +84,25 @@
 # ensure the directory exists and has sufficient space
 #-XX:HeapDumpPath=${heap.dump.path}
 
-## GC logging
+## GC logging for modern JVM (ES 8.x)
 
-#-XX:+PrintGCDetails
-#-XX:+PrintGCTimeStamps
-#-XX:+PrintGCDateStamps
-#-XX:+PrintClassHistogram
-#-XX:+PrintTenuringDistribution
-#-XX:+PrintGCApplicationStoppedTime
+# Turn off all previous logging configurations
+-Xlog:disable
 
-# log GC status to a file with time stamps
-# ensure the directory exists
-#-Xloggc:${loggc}
+# Default settings from JEP 158, but with utctime instead of uptime
+-Xlog:all=warning:stderr:utctime,level,tags
 
-# By default, the GC log file will not rotate.
-# By uncommenting the lines below, the GC log file
-# will be rotated every 128MB at most 32 times.
-#-XX:+UseGCLogFileRotation
-#-XX:NumberOfGCLogFiles=32
-#-XX:GCLogFileSize=128M
+# Enable GC logging to stderr with lightweight configuration
+-Xlog:gc=info:stderr:utctime,level,tags
 
-# Elasticsearch 5.0.0 will throw an exception on unquoted field names in JSON.
-# If documents were already indexed with unquoted fields in a previous version
-# of Elasticsearch, some operations may throw errors.
-#
+## Elasticsearch 8.x specific settings
 
-# This will be enforced in future versions, prepare for it:
+# Enable container support
+-XX:+UseContainerSupport
+-XX:MaxRAMPercentage=50.0
+
+# Scripting exception handling
 -Des.scripting.exception_for_missing_value=true
+
+# Security manager (disabled for testing - prevents deprecation warnings)
+-Djava.security.manager=allow
