@@ -1,40 +1,29 @@
-FROM fedora:29
-LABEL maintainer "Sanne Grinovero <sanne@redhat.com>"
+FROM docker.elastic.co/elasticsearch/elasticsearch:8.15.3
 
-ENV ES_VERSION=6.4.2
+LABEL maintainer="Rajesh Pethe <122471+dteklavya@users.noreply.github.com>"
+LABEL original.author="Sanne Grinovero <sanne@redhat.com>"
+LABEL source.repository="https://github.com/Sanne/elasticsearch-light-testing"
+LABEL fork.repository="https://github.com/YOUR_USERNAME/elasticsearch-light-testing"
 
-USER root
+# Copy custom configuration files
+COPY --chown=elasticsearch:root elasticsearch.yml /usr/share/elasticsearch/config/
+COPY --chown=elasticsearch:root jvm.options /usr/share/elasticsearch/config/jvm.options.d/
+COPY --chown=elasticsearch:root log4j2.properties /usr/share/elasticsearch/config/
 
-# Update system and install JDK
-RUN \
-	dnf update -y && \
-	dnf install -y java-11-openjdk-headless && \
-	dnf clean all
+# Create volatile directories for lightweight testing
+RUN mkdir -p /usr/share/elasticsearch/volatile/data /usr/share/elasticsearch/volatile/logs && \
+    chown -R elasticsearch:root /usr/share/elasticsearch/volatile
 
-# Download and install Elasticsearch
-RUN \
-	mkdir -p /opt/elasticsearch && \
-	cd /opt/elasticsearch && \
-	curl -O https://artifacts.elastic.co/downloads/elasticsearch/elasticsearch-$ES_VERSION.tar.gz && \
-	tar zxf elasticsearch-${ES_VERSION}.tar.gz -C /opt/elasticsearch --strip-components=1 && \
-	rm /opt/elasticsearch/bin/*.bat /opt/elasticsearch/bin/*.exe \
-	rm -Rf /opt/elasticsearch/modules/lang-mustache /opt/elasticsearch/modules/lang-groovy /opt/elasticsearch/modules/lang-expression /opt/elasticsearch/modules/transport-netty3 \
-	rm -f elasticsearch-${ES_VERSION}.tar.gz && \
-	useradd elasticsearch && \
-	mkdir -p /opt/elasticsearch/volatile/data /opt/elasticsearch/volatile/logs && \
-	chown -R elasticsearch:elasticsearch /opt/elasticsearch
-
-COPY log4j2.properties /opt/elasticsearch/config/
-COPY elasticsearch.yml /opt/elasticsearch/config/
-COPY jvm.options /opt/elasticsearch/config/
-
-ENV JAVA_HOME /usr/lib/jvm/jre-11-openjdk
+# Set environment variables for lightweight operation
+ENV ES_JAVA_OPTS="-Xms512m -Xmx512m -Djava.security.manager=allow"
+ENV discovery.type=single-node
+ENV xpack.security.enabled=false
+ENV xpack.security.enrollment.enabled=false
+ENV xpack.ml.enabled=false
+ENV xpack.watcher.enabled=false
 
 USER elasticsearch
 
-WORKDIR /opt/elasticsearch
+WORKDIR /usr/share/elasticsearch
 
-CMD ["/bin/bash", "bin/elasticsearch"]
-
-EXPOSE 9200 9300
-
+CMD ["elasticsearch"]
