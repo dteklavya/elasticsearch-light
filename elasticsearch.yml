@@ -1,12 +1,12 @@
 # ======================== Elasticsearch Configuration =========================
 #
-# Elasticsearch 8.15.3 - Lightweight Testing Configuration
+# Elasticsearch 9.2.4 - Lightweight Testing Configuration
 #
 # NOTE: This configuration is optimized for development and integration testing
 #       It is NOT suitable for production use
 #
 # Please consult the documentation for further information on configuration options:
-# https://www.elastic.co/guide/en/elasticsearch/reference/8.15/index.html
+# https://www.elastic.co/guide/en/elasticsearch/reference/9.2/index.html
 #
 # ----------------------------------- Cluster -----------------------------------
 #

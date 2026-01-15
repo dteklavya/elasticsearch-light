@@ -1,4 +1,4 @@
-## JVM configuration for Elasticsearch 8.15.3 - Lightweight Testing
+## JVM configuration for Elasticsearch 9.2.4 - Lightweight Testing
 
 ################################################################
 ## IMPORTANT: JVM heap size
@@ -20,7 +20,7 @@
 ## Garbage Collection configuration
 ################################################################
 ##
-## Use G1GC which is the default for ES 8.x and modern JVMs
+## Use G1GC which is the default for ES 9.x and modern JVMs
 ## Optimized for small heap sizes
 ##
 ################################################################
@@ -84,7 +84,7 @@
 # ensure the directory exists and has sufficient space
 #-XX:HeapDumpPath=${heap.dump.path}
 
-## GC logging for modern JVM (ES 8.x)
+## GC logging for modern JVM (ES 9.x)
 
 # Turn off all previous logging configurations
 -Xlog:disable
@@ -95,7 +95,7 @@
 # Enable GC logging to stderr with lightweight configuration
 -Xlog:gc=info:stderr:utctime,level,tags
 
-## Elasticsearch 8.x specific settings
+## Elasticsearch 9.x specific settings
 
 # Enable container support
 -XX:+UseContainerSupport
@@ -105,4 +105,4 @@
 -Des.scripting.exception_for_missing_value=true
 
 # Security manager (disabled for testing - prevents deprecation warnings)
--Djava.security.manager=allow
+# -Djava.security.manager=allow

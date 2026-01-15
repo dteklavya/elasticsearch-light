@@ -1,4 +1,4 @@
-FROM docker.elastic.co/elasticsearch/elasticsearch:8.15.3
+FROM docker.elastic.co/elasticsearch/elasticsearch:9.2.4
 
 LABEL maintainer="Rajesh Pethe <122471+dteklavya@users.noreply.github.com>"
 LABEL original.author="Sanne Grinovero <sanne@redhat.com>"
@@ -15,7 +15,7 @@ RUN mkdir -p /usr/share/elasticsearch/volatile/data /usr/share/elasticsearch/vol
     chown -R elasticsearch:root /usr/share/elasticsearch/volatile
 
 # Set environment variables for lightweight operation
-ENV ES_JAVA_OPTS="-Xms512m -Xmx512m -Djava.security.manager=allow"
+ENV ES_JAVA_OPTS="-Xms512m -Xmx512m"
 ENV discovery.type=single-node
 ENV xpack.security.enabled=false
 ENV xpack.security.enrollment.enabled=false
