@@ -2,6 +2,8 @@
 
 A lightweight Docker image running Elasticsearch 9.2.4, optimized for development and integration testing.
 
+**Note** This has been adopted from https://github.com/Sanne/elasticsearch-light-testing
+
 ## Yet another Elasticsearch docker image?
 
 The official image from Elastic is designed to be flexible and comes with safe defaults,
