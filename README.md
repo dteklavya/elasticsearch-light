@@ -1,6 +1,6 @@
 # Docker image: elasticsearch-light-testing
 
-A lightweight Docker image running Elasticsearch 8.15.3, optimized for development and integration testing.
+A lightweight Docker image running Elasticsearch 9.2.4, optimized for development and integration testing.
 
 ## Yet another Elasticsearch docker image?
 
@@ -13,17 +13,17 @@ To make sure our software behaves as intended, we'll also strictly ban deprecate
 
 Finally, we disable clustering. This image is certainly not intended for complex failure testing nor performance / scalability tests, for any of those use the official images.
 
-This image is based on the official Elasticsearch 8.15.3 Docker image with custom lightweight configuration.
+This image is based on the official Elasticsearch 9.2.4 Docker image with custom lightweight configuration.
 
 ## How to run it
 
 ### Fetch it
 
-> docker pull sanne/elasticsearch-light-testing
+> docker pull eklavvya/elasticsearch-light-testing
 
 ### Start it
 
-> docker run --ulimit memlock=-1:-1 -it --net=host --rm=true --memory-swappiness=0 --name es-it sanne/elasticsearch-light-testing
+> docker run --ulimit memlock=-1:-1 -it --net=host --rm=true --memory-swappiness=0 --name es-it eklavvya/elasticsearch-light-testing
 
 Done!
 
@@ -33,7 +33,7 @@ Keep in mind that this image is meant for development in quick iterations; the a
 
 I highly recommend using tmpfs for storage as Docker is otherwise not very efficient; direct host network usage also helps with efficiency:
 
-> docker run --ulimit memlock=-1:-1 -ti --tmpfs /run --tmpfs=/usr/share/elasticsearch/volatile/data:uid=1000 --tmpfs=/usr/share/elasticsearch/volatile/logs:uid=1000 --net=host --name es-it sanne/elasticsearch-light-testing
+> docker run --ulimit memlock=-1:-1 -ti --tmpfs /run --tmpfs=/usr/share/elasticsearch/volatile/data:uid=1000 --tmpfs=/usr/share/elasticsearch/volatile/logs:uid=1000 --net=host --name es-it eklavvya/elasticsearch-light-testing
 
 Unfortunately the parameters format Docker requires for `tmpfs` changes across various versions:
 you might need to adapt the above suggestion.
@@ -44,23 +44,38 @@ Get rid of it after testing:
 
 ### Build it locally
 
-> docker build -t customtest .
+> docker build -t eklavvya/elasticsearch-light-testing .
 
 Don't forget to change `customtest` consistently in the run script:
 
-> docker run --ulimit memlock=-1:-1 -it --net=host --rm=true --memory-swappiness=0 --name es-it customtest
+> docker run --ulimit memlock=-1:-1 -it --net=host --rm=true --memory-swappiness=0 --name es-it eklavvya/elasticsearch-light-testing
 
 ## Configuration Details
 
 This image includes the following lightweight optimizations:
 
-- **Elasticsearch Version**: 8.15.3 (official base image)
+- **Elasticsearch Version**: 9.2.4 (official base image)
 - **JVM Heap Size**: 512MB (optimized for testing)
 - **Security**: Disabled for easier development
 - **Monitoring**: Disabled to reduce overhead
 - **Machine Learning**: Disabled to reduce resource usage
 - **Single Node**: Configured for standalone testing
 - **Volatile Storage**: Uses `/usr/share/elasticsearch/volatile/` for data and logs
+
+
+## Troubleshooting
+ Common Issues with Elasticsearch 9.x
+**Container Fails to Start with Security Manager Error:**
+If you see errors about "Security Manager is not supported", ensure you're using the latest image version which removes incompatible JVM flags.
+
+**Memory Issues:**
+The default 512MB heap is optimized for testing. Increase heap size if needed:
+
+> docker run -e "ES_JAVA_OPTS=-Xms1g -Xmx1g" eklavvya/elasticsearch-light-testing
+
+## Version Verification:
+Always verify the correct version is running:
+> curl -s http://localhost:9200 | jq '.version.number' # Expected: "9.2.4"
 
 ## Health Check
 
