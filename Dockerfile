@@ -1,9 +1,9 @@
-FROM docker.elastic.co/elasticsearch/elasticsearch:9.2.4
+FROM docker.elastic.co/elasticsearch/elasticsearch:8.15.3
 
 LABEL maintainer="Rajesh Pethe <122471+dteklavya@users.noreply.github.com>"
 LABEL original.author="Sanne Grinovero <sanne@redhat.com>"
 LABEL source.repository="https://github.com/Sanne/elasticsearch-light-testing"
-LABEL fork.repository="https://github.com/YOUR_USERNAME/elasticsearch-light-testing"
+LABEL fork.repository="https://github.com/dteklavya/elasticsearch-light-testing"
 
 # Copy custom configuration files
 COPY --chown=elasticsearch:root elasticsearch.yml /usr/share/elasticsearch/config/
